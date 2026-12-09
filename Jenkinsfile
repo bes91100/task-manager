@@ -43,6 +43,16 @@ pipeline {
             }
         }
 
+        stage('Clean up old containers') {
+            steps {
+                script {
+                    // Пытаемся удалить контейнеры, но не падаем с ошибкой, если их нет
+                    bat "docker rm -f fastapi-app || exit 0"
+                    bat "docker rm -f nginx-proxy || exit 0"
+                }
+            }
+        }
+
         stage('Deploy (CD)') {
             when { branch 'main' }
             steps {
@@ -64,7 +74,7 @@ pipeline {
                                                       passwordVariable: 'DOCKER_PASS')]) {
                         
                         echo "Логин в Docker Hub..."
-                        bat "echo ${env.DOCKER_PASS} | docker login -u ${env.DOCKER_USER} --password-stdin"
+                        bat 'echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin'
                         
                         echo "Отправка образа в Docker Hub..."
                         bat "docker push ${DOCKER_IMAGE}:${DOCKER_TAG}"

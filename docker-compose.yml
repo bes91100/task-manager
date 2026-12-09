@@ -4,7 +4,6 @@ services:
   my-app:
     build: .
     container_name: fastapi-app
-    # Мы не пробрасываем порт 8000 наружу, так как доступ будет через Nginx
     expose:
       - "8000"
 

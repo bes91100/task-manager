@@ -10,6 +10,7 @@ pipeline {
 
     environment {
         IMAGE_TAG = "${env.BUILD_NUMBER}"
+        PATH = "C:\\Program Files\\Kubernetes\\Minikube;C:\\Program Files\\Docker\\Docker\\resources\\bin;${env.PATH}"
     }
 
     stages {
@@ -17,6 +18,19 @@ pipeline {
             steps {
                 checkout scm
                 bat 'if exist reports rmdir /s /q reports'
+            }
+        }
+
+        stage('Check environment') {
+            steps {
+                bat 'whoami'
+                bat 'where.exe docker'
+                bat 'where.exe minikube'
+                bat 'where.exe kubectl'
+                bat 'docker --version'
+                bat 'minikube version'
+                bat 'minikube status'
+                bat 'kubectl --context minikube get nodes'
             }
         }
 

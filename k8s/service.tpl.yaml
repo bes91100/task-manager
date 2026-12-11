@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: __NAME__-service
+  namespace: task-manager
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: __NAME__-service}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 1, maxSurge: 1}
+  template:
+    metadata:
+      labels: {app: __NAME__-service}
+    spec:
+      containers:
+      - name: app
+        image: task-manager/__NAME__-service:__TAG__
+        imagePullPolicy: Never
+        ports: [{containerPort: 8000}]
+        env:
+        - {name: DB_HOST, value: postgres}
+        - {name: DB_NAME, value: __NAME__}
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef: {name: db-secret, key: POSTGRES_USER}
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: db-secret, key: POSTGRES_PASSWORD}
+        startupProbe:
+          httpGet: {path: /health, port: 8000}
+          periodSeconds: 5
+          failureThreshold: 24
+        readinessProbe:
+          httpGet: {path: /ready, port: 8000}
+          periodSeconds: 3
+        livenessProbe:
+          httpGet: {path: /health, port: 8000}
+          periodSeconds: 10
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: __NAME__-service
+  namespace: task-manager
+spec:
+  selector: {app: __NAME__-service}
+  ports: [{port: 80, targetPort: 8000}]

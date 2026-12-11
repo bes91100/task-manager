@@ -69,13 +69,22 @@ pipeline {
             when { branch 'main' }
             steps {
                 script {
-                    withCredentials([usernamePassword(credentialsId: env.DOCKER_CREDENTIALS_ID, 
-                                                      usernameVariable: 'DOCKER_USER', 
-                                                      passwordVariable: 'DOCKER_PASS')]) {
-                        
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: env.DOCKER_CREDENTIALS_ID,
+                            usernameVariable: 'DOCKER_USER',
+                            passwordVariable: 'DOCKER_PASS'
+                        )
+                    ]) {
                         echo "Логин в Docker Hub..."
-                        bat 'echo %DOCKER_PASS% | docker login -u %DOCKER_USER% --password-stdin'
-                        
+
+                        powershell '''
+                            $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
+                            if ($LASTEXITCODE -ne 0) {
+                                exit $LASTEXITCODE
+                            }
+                        '''
+
                         echo "Отправка образа в Docker Hub..."
                         bat "docker push ${DOCKER_IMAGE}:${DOCKER_TAG}"
                     }

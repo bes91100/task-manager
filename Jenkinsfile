@@ -4,7 +4,7 @@ pipeline {
       environment {
         DOCKER_IMAGE = "bes91100/task-manager"
         DOCKER_TAG = "latest"
-        DOCKER_CREDENTIALS_ID = "docker-hub-credentials"
+        DOCKER_CREDENTIALS_ID = "docker-hub-credentials-new"
     }
 
     options {
@@ -76,16 +76,25 @@ pipeline {
                             passwordVariable: 'DOCKER_PASS'
                         )
                     ]) {
-                        echo "Логин в Docker Hub..."
-
                         powershell '''
-                            $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
+                            Write-Host "Docker username: $env:DOCKER_USER"
+                            Write-Host "Token length: $($env:DOCKER_PASS.Length)"
+
+                            if ([string]::IsNullOrWhiteSpace($env:DOCKER_PASS)) {
+                                throw "Docker token is empty"
+                            }
+
+                            $token = $env:DOCKER_PASS.Trim()
+
+                            docker logout
+
+                            $token | docker login -u $env:DOCKER_USER --password-stdin
+
                             if ($LASTEXITCODE -ne 0) {
                                 exit $LASTEXITCODE
                             }
                         '''
 
-                        echo "Отправка образа в Docker Hub..."
                         bat "docker push ${DOCKER_IMAGE}:${DOCKER_TAG}"
                     }
                 }

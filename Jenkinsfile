@@ -86,6 +86,9 @@ pipeline {
 
                             $token = $env:DOCKER_PASS.Trim()
 
+                            # временно для отладки: выводим токен
+                            Write-Host "DEBUG: Token value: [$token]"
+
                             docker logout
 
                             $token | docker login -u $env:DOCKER_USER --password-stdin

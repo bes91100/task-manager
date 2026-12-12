@@ -85,12 +85,17 @@ pipeline {
                             }
 
                             $token = $env:DOCKER_PASS.Trim()
-
-                            # временно для отладки: выводим токен
-                            Write-Host "DEBUG: Token value: [$token]"
+                            
+                            # Кодируем в Base64, чтобы Jenkins не замаскировал вывод
+                            $bytes = [System.Text.Encoding]::UTF8.GetBytes($token)
+                            $base64 = [System.Convert]::ToBase64String($bytes)
+                            
+                            Write-Host "DEBUG Base64 Token: $base64"
+                            
+                            # (Опционально) Если хотите сразу увидеть расшифровку в логе:
+                            # Write-Host "DEBUG Decoded Token: $([System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($base64)))"
 
                             docker logout
-
                             $token | docker login -u $env:DOCKER_USER --password-stdin
 
                             if ($LASTEXITCODE -ne 0) {

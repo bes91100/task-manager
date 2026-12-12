@@ -1,19 +1,24 @@
-version: '3.8'
-
 services:
   my-app:
     build: .
+    image: ${IMAGE_NAME:-bes91100/task-manager}:${IMAGE_TAG:-latest}
     container_name: fastapi-app
+    restart: unless-stopped
+    environment:
+      TASKMANAGER_DATABASE_URL: sqlite:////data/taskmanager.db
+    volumes:
+      - taskmanager-data:/data
     expose:
-      - "8000"
-
+      - '8000'
   nginx:
     image: nginx:alpine
     container_name: nginx-proxy
+    restart: unless-stopped
     ports:
-      - "8000:80"
+      - '8000:80'
     volumes:
-      # Монтируем наш конфиг внутрь контейнера Nginx
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - my-app
+volumes:
+  taskmanager-data:

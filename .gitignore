@@ -1,11 +1,11 @@
+venv/
 .venv/
 .ci-venv/
 __pycache__/
 .pytest_cache/
 reports/
 *.db
-*.db-journal
-*.db-wal
-*.db-shm
+*.db-*
 *.log
 .env
+.env.*

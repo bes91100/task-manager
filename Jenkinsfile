@@ -46,8 +46,23 @@ pipeline {
             }
         }
         stage('Deploy') {
-            when { branch 'main' }
-            steps { bat 'scripts/deploy.bat' }
+            when {
+                branch 'main'
+            }
+            steps {
+                bat '''
+                    @echo off
+                    docker stop fastapi-app 2>nul
+                    docker stop nginx-proxy 2>nul
+
+                    docker rm fastapi-app 2>nul
+                    docker rm nginx-proxy 2>nul
+
+                    exit /b 0
+                '''
+
+                bat 'scripts/deploy.bat'
+            }
         }
     }
     post {

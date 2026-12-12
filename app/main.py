@@ -5,7 +5,7 @@ from .database import engine, get_db
 
 models.Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Task Manager API v2")
+app = FastAPI(title="Task Manager API v3")
 
 @app.post("/api/users", response_model=schemas.UserOut)
 def create_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
